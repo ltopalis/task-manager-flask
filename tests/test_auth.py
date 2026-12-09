@@ -121,3 +121,18 @@ def test_validation_error_does_not_echo_input(client):
                     json={"email": "b@example.com", "password": "12345"})
     assert r.status_code == 422
     assert "12345" not in r.get_data(as_text=True)
+
+
+def test_openapi_document_lists_all_endpoints(client):
+    r = client.get("/openapi/openapi.json")
+    assert r.status_code == 200
+    paths = r.get_json()["paths"]
+    assert {"/auth/register", "/auth/login", "/auth/me",
+            "/tasks", "/tasks/{task_id}", "/health"} <= set(paths)
+
+
+def test_root_redirects_to_docs(client):
+    r = client.get("/", follow_redirects=False)
+    assert r.status_code in (301, 302, 307, 308)
+    assert r.headers["Location"].endswith("/openapi/swagger")
+    assert "/" not in client.get("/openapi/openapi.json").get_json()["paths"]
