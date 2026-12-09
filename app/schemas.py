@@ -3,10 +3,6 @@ from datetime import datetime
 from pydantic import BaseModel, Field, ConfigDict, EmailStr, model_validator
 
 
-class TaskPath(BaseModel):
-    task_id: int
-
-
 class TaskCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
     description: str | None = Field(default=None, max_length=255)
